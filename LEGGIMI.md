@@ -39,7 +39,7 @@ Cosa scrivere su Google Calendar:
 - **Orario di inizio e fine**: compaiono come `19:30 - 21:00`. Un evento "tutto il giorno" compare senza orario.
 - **Ripetizione settimanale** (corsi): l'evento va nel box "Ogni settimana" e i suoi giorni diventano quadrati a contorno nella griglia. Per chiudere un corso imposta una data di fine alla ripetizione.
 - Gli eventi singoli diventano quadrati pieni nella griglia e righe nell'elenco del mese.
-- Il sito mostra il mese corrente e i successivi che hanno eventi (al massimo 4).
+- Il sito mostra solo il mese corrente e quello successivo. Gli eventi più avanti compaiono da soli quando il loro mese diventa "il prossimo" (per esempio a dicembre si vede anche gennaio).
 
 - **Eventi da non mostrare sul sito**: scrivi `[PRIVATO]` nel titolo (maiuscole o minuscole, va bene ovunque nel titolo), oppure imposta la visibilità dell'evento su "Privato" in Google Calendar. Lo script li scarta.
 

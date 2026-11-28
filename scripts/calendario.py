@@ -10,7 +10,7 @@ e aggiorna <lastmod> in sitemap.xml quando il calendario cambia. Solo libreria s
 Regole:
 - evento singolo            -> elenco del mese + quadrato pieno nella griglia
 - evento che si ripete ogni settimana (RRULE WEEKLY) -> box "Ogni settimana" + quadrati a contorno
-- mesi mostrati: dal mese corrente fino all'ultimo mese con eventi (al massimo MESI_MAX)
+- mesi mostrati: il mese corrente e il successivo (MESI_MAX); gli eventi più avanti compaiono quando arriva il loro turno
 - titolo, descrizione e orari vengono da Google Calendar; la descrizione va su una riga
 """
 
@@ -26,7 +26,7 @@ ICS_URL = ("https://calendar.google.com/calendar/ical/"
            "ae9e0ea7852e54f4884156572e2102671b13b10e3684e2937462c524d8884fae"
            "%40group.calendar.google.com/public/basic.ics")
 TZ = ZoneInfo("Europe/Rome")
-MESI_MAX = 4
+MESI_MAX = 2
 
 RADICE = Path(__file__).resolve().parent.parent
 INDEX = RADICE / "index.html"
@@ -246,10 +246,8 @@ def mese_html(anno, mese, singoli, settimanali, aperto):
 
 def genera(singoli, settimanali, oggi):
     corrente = (oggi.year, oggi.month)
-    futuri = [(ev["giorno"].year, ev["giorno"].month) for ev in singoli if (ev["giorno"].year, ev["giorno"].month) >= corrente]
-    ultimo = max(futuri, default=corrente)
     mesi, (a, m) = [], corrente
-    while (a, m) <= ultimo and len(mesi) < MESI_MAX:
+    while len(mesi) < MESI_MAX:
         mesi.append((a, m))
         a, m = (a + 1, 1) if m == 12 else (a, m + 1)
 
