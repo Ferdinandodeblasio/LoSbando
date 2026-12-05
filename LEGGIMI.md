@@ -36,6 +36,7 @@ Come funziona:
 Cosa scrivere su Google Calendar:
 - **Titolo**: breve, è il titolo sul sito.
 - **Descrizione**: una sola riga che dice cosa succede davvero. Compare sotto il titolo, dopo l'orario.
+- **Link** (iscrizioni, biglietti): inseriscili nella descrizione con il pulsante link di Google Calendar oppure incollando l'indirizzo. Sul sito diventano cliccabili; i parametri di tracciamento (fbclid, utm_...) vengono tolti.
 - **Orario di inizio e fine**: compaiono come `19:30 - 21:00`. Un evento "tutto il giorno" compare senza orario.
 - **Ripetizione settimanale** (corsi): l'evento va nel box "Ogni settimana" e i suoi giorni diventano quadrati a contorno nella griglia. Per chiudere un corso imposta una data di fine alla ripetizione.
 - Gli eventi singoli diventano quadrati pieni nella griglia e righe nell'elenco del mese.

@@ -63,9 +63,48 @@ def testo_ics(valore):
     valore = (valore.replace("\\n", "\n").replace("\\N", "\n")
               .replace("\\,", ",").replace("\\;", ";").replace("\\\\", "\\"))
     valore = re.sub(r"<br\s*/?>|</p>", "\n", valore, flags=re.I)  # Google a volte salva HTML
+    # i link (<a href="...">testo</a>) diventano segnaposti: link_html() li ricrea sul sito
+    valore = re.sub(r'<a\s[^>]*href\s*=\s*"([^"]*)"[^>]*>(.*?)</a>',
+                    lambda m: f"\x01{m.group(1)}\x02{m.group(2)}\x03", valore, flags=re.I | re.S)
     valore = re.sub(r"<[^>]+>", "", valore)
     valore = html.unescape(valore)
     return re.sub(r"\s+", " ", valore).strip()
+
+
+def pulisci_url(url):
+    """Tiene solo link http(s) e toglie i parametri di tracciamento (fbclid, utm_...)."""
+    url = html.unescape(url).strip()
+    if not re.match(r"https?://", url, re.I):
+        return None
+    base, _, query = url.partition("?")
+    resto = [q for q in query.split("&") if q and not re.match(r"(fbclid|gclid|igshid|utm_[a-z]+)=", q, re.I)]
+    return base + ("?" + "&".join(resto) if resto else "")
+
+
+def link_html(testo):
+    """Testo della descrizione in HTML sicuro: link di Google Calendar e indirizzi web diventano <a>."""
+    out = []
+    for parte in re.split(r"(\x01[^\x02]*\x02[^\x03]*\x03|https?://[^\s<>\x01]+)", testo):
+        if parte.startswith("\x01"):
+            url, etichetta = parte[1:-1].split("\x02", 1)
+            url = pulisci_url(url)
+            etichetta = re.sub(r"<[^>]+>", "", etichetta).strip() or (url or "")
+        elif re.match(r"https?://", parte):
+            nudo = parte.rstrip(".,;:!?)")  # punteggiatura finale fuori dal link
+            url, etichetta = pulisci_url(nudo), re.sub(r"^https?://(www\.)?", "", nudo)
+            out.append(f'<a href="{e(url)}" rel="noopener">{e(etichetta)}</a>{e(parte[len(nudo):])}'
+                       if url else e(parte))
+            continue
+        else:
+            out.append(e(parte))
+            continue
+        out.append(f'<a href="{e(url)}" rel="noopener">{e(etichetta)}</a>' if url else e(etichetta))
+    return "".join(out)
+
+
+def senza_link(testo):
+    """Solo il testo, senza segnaposti dei link (per i titoli)."""
+    return re.sub(r"\x01[^\x02]*\x02([^\x03]*)\x03", r"\1", testo)
 
 
 def data_ics(campo):
@@ -132,7 +171,7 @@ def prepara(eventi_ics):
         fine = data_ics(primo(c, "DTEND"))[1] if "DTEND" in c else None
         ev = {
             "uid": c["UID"][0][1] if "UID" in c else "",
-            "titolo": testo_ics(c["SUMMARY"][0][1]),
+            "titolo": senza_link(testo_ics(c["SUMMARY"][0][1])),
             "desc": testo_ics(c["DESCRIPTION"][0][1]) if "DESCRIPTION" in c else "",
             "giorno": giorno, "inizio": inizio, "fine": fine,
         }
@@ -233,7 +272,7 @@ def mese_html(anno, mese, singoli, settimanali, aperto):
         for ev in del_mese:
             g = ev["giorno"]
             dettagli = f'<span class="titolo">{e(ev["titolo"])}</span>'
-            riga = " · ".join(x for x in [orario(ev, g), e(ev["desc"])] if x)
+            riga = " · ".join(x for x in [orario(ev, g), link_html(ev["desc"])] if x)
             if riga:
                 dettagli += f'<span class="desc">{riga}</span>'
             out.append(f'<li class="evento" id="{ids[id(ev)]}"><time class="data" datetime="{g.isoformat()}">'
