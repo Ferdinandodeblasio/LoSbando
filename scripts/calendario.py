@@ -72,8 +72,10 @@ def testo_ics(valore):
 
 
 def pulisci_url(url):
-    """Tiene solo link http(s) e toglie i parametri di tracciamento (fbclid, utm_...)."""
+    """Tiene solo link http(s) e mailto, e toglie i parametri di tracciamento (fbclid, utm_...)."""
     url = html.unescape(url).strip()
+    if re.fullmatch(r"mailto:[\w.+-]+@[\w-]+(\.[\w-]+)+", url, re.I):
+        return url
     if not re.match(r"https?://", url, re.I):
         return None
     base, _, query = url.partition("?")
